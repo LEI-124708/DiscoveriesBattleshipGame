@@ -16,6 +16,123 @@
 
 -----------
 
+## Requisitos
+
+Para compilar o projeto e executar os testes:
+
+- JDK 17 ou posterior; recomenda-se Java 21 para manter consistência com a integração contínua.
+- Maven 3.9 ou posterior.
+- Git, para obter o código-fonte.
+
+Para executar a imagem Docker:
+
+- Docker Desktop instalado e em execução, ou Docker Engine num sistema compatível.
+
+## Obter o projeto
+
+```powershell
+git clone https://github.com/LEI-124708/DiscoveriesBattleshipGame.git
+cd DiscoveriesBattleshipGame
+```
+
+Os comandos seguintes devem ser executados na raiz do projeto, onde se encontra o ficheiro `pom.xml`.
+
+## Construir o projeto
+
+Para limpar os resultados anteriores, compilar, executar os testes e gerar o JAR:
+
+```powershell
+mvn clean package
+```
+
+Com a configuração do JAR executável no `pom.xml`, o ficheiro resultante é:
+
+```text
+target/battleship-game.jar
+```
+
+Para executar também a fase de verificação e gerar o relatório de cobertura:
+
+```powershell
+mvn clean verify
+```
+
+## Executar o JAR
+
+Depois de construir o projeto:
+
+```powershell
+java -jar target/battleship-game.jar
+```
+
+A aplicação é executada no terminal. A classe principal é:
+
+```text
+iscteiul.ista.App
+```
+
+A funcionalidade iniciada depende da tarefa selecionada nessa classe. Na versão que chama `Tasks.taskB()`, o comando seguinte termina a execução:
+
+```text
+desisto
+```
+
+## Executar com Docker
+
+### Construir e executar a imagem localmente
+
+Depois de gerar o JAR:
+
+```powershell
+docker build -t battleship-game:latest .
+docker run --rm -it battleship-game:latest
+```
+
+As opções `-it` permitem interagir com a aplicação através do terminal. A opção `--rm` remove o contentor quando a execução termina.
+
+### Executar a imagem publicada
+
+Descarregar a imagem do Docker Hub:
+
+```powershell
+docker pull grupotp04lei4/battleship-game:latest
+```
+
+Executar o jogo:
+
+```powershell
+docker run --rm -it grupotp04lei4/battleship-game:latest
+```
+
+### Docker Hub
+
+[Repositório da imagem Docker](https://hub.docker.com/r/grupotp04lei4/battleship-game)
+
+---
+
+## Documentação e relatórios
+
+Endereço previsto para o portal do projeto, a confirmar após a publicação no GitHub Pages:
+
+[Portal do projeto](https://lei-124708.github.io/DiscoveriesBattleshipGame/)
+
+Após a geração e publicação da documentação, os respetivos endereços são:
+
+- [Documentação da API — Javadoc](https://lei-124708.github.io/DiscoveriesBattleshipGame/apidocs/)
+- [Relatório de testes](https://lei-124708.github.io/DiscoveriesBattleshipGame/surefire-report.html)
+- [Relatório de cobertura JaCoCo](https://lei-124708.github.io/DiscoveriesBattleshipGame/jacoco/)
+
+Para gerar o site e os relatórios configurados no Maven:
+
+```powershell
+mvn clean verify
+mvn site
+```
+
+O site é gerado na pasta `docs`. O relatório JaCoCo é gerado em `target/site/jacoco` e deve ser incluído na preparação da pasta publicada.
+
+---
+
 ## Regras
 > Cada jogador começa por construir duas grelhas quadriculadas iguais, com dimensões de **10×10**. Uma grelha representa o seu próprio mar e a outra representa o mar do adversário.
 
@@ -71,6 +188,58 @@ A partida se encerra quando um dos jogadores atinge todos os navios de seu adver
 
 -------------
 
+## Testes e integração contínua — Fichas 3/4
+
+O projeto requer Java 17 ou posterior e Maven 3.9. A validação local descrita nos relatórios foi realizada com Java 21.
+
+### Executar os testes
+
+Para executar os testes unitários:
+
+```powershell
+mvn test
+```
+
+Para limpar os resultados anteriores, compilar, executar os testes e gerar a cobertura:
+
+```powershell
+mvn --batch-mode clean verify
+```
+
+Este comando executa JUnit Jupiter 6.0.0 e gera cobertura JaCoCo 0.8.14 em:
+
+```text
+target/site/jacoco/index.html
+```
+
+São também gerados relatórios XML e CSV.
+
+JUnit 6 segue o requisito inicial da Ficha 4; a referência posterior a JUnit 5 é tratada como referência à API Jupiter, utilizada por estes testes.
+
+### Integração contínua
+
+O workflow `.github/workflows/maven.yml` executa em cada push e pull request, com Java 21 e relatórios disponibilizados como artifacts.
+
+Uma execução local bem-sucedida não prova que o GitHub Actions passou: deve ser verificada a execução associada ao commit do Pull Request.
+
+Não há exclusões artificiais de classes para aumentar percentagens.
+
+Os testes `KNOWN DEFECT` caracterizam defeitos existentes, não comportamento correto; consultar a issue #22. Devem ser convertidos em testes de regressão quando os defeitos forem corrigidos.
+
+### Relatórios e acompanhamento
+
+Consultar:
+
+- [Relatórios de LEI-129823](reports/LEI-129823/README.md)
+- [Métricas de código](CodeMetrics/README.md)
+- [Oportunidades de refatoração](RefactoringOpportunities.md)
+
+Os testes de apoio ao grupo não substituem a reunião de distribuição individual.
+
+As funcionalidades das issues #14 — IA — e #15 — JSON — continuam pendentes.
+
+---
+
 #### Referências:
 
 > Wikipedia contributors. (n.d.). Battleship (game). In *Wikipedia*. Retrieved September 18, 2026, from [https://en.wikipedia.org/wiki/Battleship_(game)](https://en.wikipedia.org/wiki/Battleship_\(game\))
@@ -78,28 +247,3 @@ A partida se encerra quando um dos jogadores atinge todos os navios de seu adver
 >Colaboradores da Wikipédia. (s.d.). Galeão. Em *Wikipédia, a enciclopédia livre*. Consultado em 18 de setembro de 2026, em [https://pt.wikipedia.org/wiki/Galeão](https://pt.wikipedia.org/wiki/Gale%C3%A3o)
 
 > Colaboradores da Wikipédia. (s.d.). Submarino. Em *Wikipédia, a enciclopédia livre*. Consultado em 18 de setembro de 2026, em [https://pt.wikipedia.org/wiki/Submarino](https://pt.wikipedia.org/wiki/Submarino)
-
-
-
-
-
----------
-
-## Testes e integração contínua (Fichas 3/4)
-
-Requer Java 17 ou posterior e Maven 3.9; validação local com Java 21.
-`mvn --batch-mode clean verify` compila, executa JUnit Jupiter 6.0.0 e gera
-cobertura JaCoCo 0.8.14 em `target/site/jacoco/index.html` (XML e CSV incluídos).
-JUnit 6 segue o requisito inicial da Ficha 4; a referência posterior a JUnit 5
-é tratada como referência à API Jupiter, utilizada por estes testes.
-
-O workflow `.github/workflows/maven.yml` executa em cada push e pull request,
-com Java 21 e relatórios como artifacts. Uma execução local bem sucedida não
-prova que Actions passou: verificar a execução associada ao commit do PR.
-Não há exclusões artificiais de classes para aumentar percentagens.
-Os testes `KNOWN DEFECT` caracterizam defeitos existentes, não comportamento
-correto; ver issue #22. Devem ser convertidos em regressão quando corrigidos.
-
-Ver `reports/LEI-129823/README.md`, `CodeMetrics/README.md` e
-`RefactoringOpportunities.md`. Os testes de apoio ao grupo não substituem a
-reunião de distribuição individual. #14 (IA) e #15 (JSON) continuam pendentes.

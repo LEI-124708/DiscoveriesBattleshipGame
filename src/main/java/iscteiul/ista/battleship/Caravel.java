@@ -3,7 +3,7 @@ package iscteiul.ista.battleship;
 /**
  * Represents a Caravel ("Caravela") ship in the Battleship game.
  * <p>
- * A Caravel occupies {@value #SIZE} consecutive grid positions. Its cells
+ * A Caravel occupies {@code 2} consecutive grid positions. Its cells
  * are generated starting from an anchor position ({@code pos}) and extending
  * according to the given {@link Compass} bearing:
  * </p>
@@ -74,7 +74,7 @@ public class Caravel extends Ship {
     /**
      * Returns the number of grid positions occupied by a Caravel.
      *
-     * @return the fixed size of a Caravel, i.e. {@value #SIZE}
+     * @return the fixed size of a Caravel, i.e. {@code 2}
      */
     @Override
     public Integer getSize() {

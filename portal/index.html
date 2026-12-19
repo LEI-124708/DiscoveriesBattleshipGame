@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Battleship do Grupo Adamastor: regras, execução em Java e Docker, documentação e relatórios do projeto.">
+  <title>Battleship · Grupo Adamastor</title>
+  <style>
+    :root {
+      --paper: #f7f6f1;
+      --surface: #fff;
+      --ink: #172f38;
+      --muted: #52636a;
+      --line: #dce1dc;
+      --accent: #a76e24;
+      --navy: #102b35;
+      --tint: #eaf0ed;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: #17606c; text-underline-offset: 4px; overflow-wrap: anywhere; }
+    a:hover { color: var(--accent); }
+    a:focus-visible { outline: 3px solid #b88a49; outline-offset: 5px; }
+    img { display: block; max-width: 100%; }
+    p { margin: 0 0 1rem; }
+    ul, ol { margin: .7rem 0 1.2rem; padding-left: 1.4rem; }
+    li { margin-bottom: .35rem; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin: .5rem 0 1rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(3.2rem, 8vw, 6rem); font-weight: 400; letter-spacing: -.055em; }
+    h2 { margin: 0 0 1.2rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 400; letter-spacing: -.025em; }
+    h3 { margin: 1.7rem 0 .75rem; font-size: 1.12rem; }
+    code { font-family: Consolas, "SFMono-Regular", monospace; font-size: .88em; overflow-wrap: anywhere; }
+    p code, li code, td code { background: #e9ede9; padding: .12em .35em; border-radius: 4px; }
+    pre { max-width: 100%; margin: .8rem 0 1.25rem; padding: 1.1rem 1.25rem; overflow-x: auto; border: 1px solid #24434d; border-radius: 8px; background: var(--navy); color: #e5eee9; line-height: 1.65; tab-size: 2; }
+    pre code { overflow-wrap: normal; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .skip { position: absolute; top: -100px; left: 16px; z-index: 20; padding: 10px 16px; background: white; }
+    .skip:focus { top: 10px; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--navy); color: #fff; }
+    .bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 76px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; flex-shrink: 0; }
+    .brand-symbol { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid #aebeb6; font-family: Georgia, serif; font-size: 23px; }
+    .brand strong { display: block; font-size: .93rem; letter-spacing: .16em; }
+    .brand small { display: block; color: #b7c8cb; font-size: .67rem; letter-spacing: .1em; }
+    .topbar nav { display: flex; gap: 22px; white-space: nowrap; }
+    .topbar nav a { color: #e0e9e9; font-size: .83rem; text-decoration: none; }
+    .topbar nav a:hover { color: #e6bc7e; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 76px; align-items: center; padding-block: 70px 54px; }
+    .eyebrow { margin-bottom: .7rem; color: var(--accent); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; }
+    .lead { max-width: 570px; color: var(--muted); font-size: 1.15rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.75rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: .7rem 1.1rem; border: 1px solid var(--ink); border-radius: 5px; color: var(--ink); font-size: .88rem; font-weight: 600; text-decoration: none; }
+    .button.primary { background: var(--ink); color: #fff; }
+    .button:hover { background: #e3e9e3; color: var(--ink); }
+    .button.primary:hover { background: #244a54; color: white; }
+    .cover { margin: 0; }
+    .cover img { width: 260px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+    .cover figcaption { margin-top: .6rem; color: var(--muted); font-size: .75rem; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; border-block: 1px solid var(--line); }
+    .fact { padding: 19px 0; }
+    .fact + .fact { padding-left: 32px; border-left: 1px solid var(--line); }
+    .fact strong { display: block; font-family: Georgia, serif; font-size: 1.8rem; font-weight: 400; }
+    .fact span { color: var(--muted); font-size: .8rem; }
+    .section { padding-block: 52px; border-bottom: 1px solid var(--line); }
+    .section-intro { max-width: 760px; color: var(--muted); }
+    .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; }
+    .panel { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .panel h3:first-child { margin-top: 0; }
+    .note { margin-block: 1.3rem; padding: 15px 19px; border-left: 3px solid var(--accent); background: #efede4; color: #46534e; font-size: .91rem; }
+    .note p:last-child { margin-bottom: 0; }
+    .report-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-block: 24px; }
+    .report { display: flex; min-height: 155px; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; }
+    .report small { color: var(--accent); font-size: .72rem; letter-spacing: .13em; }
+    .report strong { display: block; margin-block: 12px 4px; color: var(--ink); font-size: 1.05rem; }
+    .report span { color: var(--muted); font-size: .84rem; }
+    .report:hover { border-color: var(--accent); background: #fffdf6; }
+    .table-wrap { max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+    caption { padding-bottom: .8rem; color: var(--muted); text-align: left; font-size: .84rem; }
+    th { color: var(--muted); text-align: left; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { padding-left: 0; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .outcomes { display: grid; gap: 12px; margin-top: 22px; }
+    .outcome { padding: 12px 16px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+    .outcome strong { display: inline-block; min-width: 85px; }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+    .gallery figure { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .gallery img { width: 100%; height: 180px; object-fit: contain; }
+    .gallery figcaption { padding: 8px 4px 2px; color: var(--muted); font-size: .8rem; }
+    .references { color: var(--muted); font-size: .87rem; }
+    .references li { margin-bottom: .85rem; }
+    footer { padding-block: 28px; color: var(--muted); font-size: .8rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    @media (max-width: 900px) {
+      .hero { gap: 30px; grid-template-columns: minmax(0, 1fr) 210px; }
+      .cover img { width: 210px; }
+      .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar nav { gap: 16px; }
+    }
+    @media (max-width: 700px) {
+      html { scroll-padding-top: 145px; }
+      .wrap { width: calc(100% - 32px); }
+      .bar-inner { display: block; padding-block: 15px 10px; }
+      .topbar nav { overflow-x: auto; padding-block: 13px 5px; gap: 23px; }
+      .hero { grid-template-columns: 1fr; gap: 28px; padding-block: 38px; }
+      .hero .cover { display: flex; gap: 16px; align-items: center; }
+      .cover img { width: 110px; height: 110px; flex-shrink: 0; }
+      .cover figcaption { max-width: 180px; }
+      .lead { font-size: 1.04rem; }
+      .fact + .fact { padding-left: 16px; }
+      .fact strong { font-size: 1.55rem; }
+      .fact span { font-size: .73rem; }
+      .columns { grid-template-columns: 1fr; gap: 20px; }
+      .section { padding-block: 36px; }
+      .panel { padding: 20px; }
+      .gallery { grid-template-columns: 1fr; }
+      .gallery img { height: 215px; }
+      .report { padding: 18px; }
+      th, td { padding-inline: 10px; }
+    }
+    @media (max-width: 370px) {
+      .report-grid { grid-template-columns: 1fr; }
+      .report { min-height: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .topbar, .actions, .skip { display: none; }
+      body { background: white; font-size: 11pt; }
+      .wrap { width: 100%; }
+      .hero, .section { padding-block: 20px; }
+      pre { white-space: pre-wrap; background: #f2f2f2; color: black; border-color: #ccc; }
+      .panel, figure, .report { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="#inicio" aria-label="Grupo Adamastor, início">
+        <span class="brand-symbol" aria-hidden="true">A</span>
+        <span><strong>ADAMASTOR</strong><small>BATTLESHIP · LEI</small></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#execucao">Execução</a>
+        <a href="#documentacao">Documentação</a>
+        <a href="#regras">Regras</a>
+        <a href="#testes">Testes</a>
+        <a href="#grupo">Grupo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap">
+    <section id="inicio" class="hero" aria-labelledby="titulo">
+      <div>
+        <p class="eyebrow">Grupo Adamastor · Engenharia Informática</p>
+        <h1 id="titulo">Battleship</h1>
+        <p class="lead">Batalha Naval inspirada na época dos Descobrimentos. Regras, comandos de execução e documentação do projeto, num só lugar.</p>
+        <div class="actions">
+          <a class="button primary" href="#execucao">Como executar</a>
+          <a class="button" href="https://github.com/LEI-124708/DiscoveriesBattleshipGame">Código no GitHub ↗</a>
+        </div>
+      </div>
+      <figure class="cover">
+        <img src="images/battleship.jpg" alt="Imagem de Battleship usada no README do projeto" width="260" height="260" fetchpriority="high">
+        <figcaption>Imagem de apresentação do projeto.</figcaption>
+      </figure>
+    </section>
+
+    <div class="facts" aria-label="Características das regras">
+      <div class="fact"><strong>10 × 10</strong><span>dimensões das grelhas</span></div>
+      <div class="fact"><strong>3 tiros</strong><span>por rajada</span></div>
+      <div class="fact"><strong>5 tipos</strong><span>de navios</span></div>
+    </div>
+
+    <section id="execucao" class="section" aria-labelledby="execucao-titulo">
+      <p class="eyebrow">01 · Começar</p>
+      <h2 id="execucao-titulo">Construir e executar</h2>
+      <div class="columns">
+        <div class="panel">
+          <h3>Requisitos</h3>
+          <p>Para compilar o projeto e executar os testes:</p>
+          <ul>
+            <li>JDK 17 ou posterior; recomenda-se Java 21 para manter consistência com a integração contínua.</li>
+            <li>Maven 3.9 ou posterior.</li>
+            <li>Git, para obter o código-fonte.</li>
+          </ul>
+          <p>Para executar a imagem Docker: Docker Desktop instalado e em execução, ou Docker Engine num sistema compatível.</p>
+        </div>
+        <div class="panel">
+          <h3>Obter o projeto</h3>
+          <pre><code>git clone https://github.com/LEI-124708/DiscoveriesBattleshipGame.git
+cd DiscoveriesBattleshipGame</code></pre>
+          <p>Executa os comandos seguintes na raiz do projeto, onde se encontra o ficheiro <code>pom.xml</code>.</p>
+        </div>
+      </div>
+      <h3>Construir o projeto</h3>
+      <p>Limpar os resultados anteriores, compilar, executar os testes e gerar o JAR:</p>
+      <pre><code>mvn clean package</code></pre>
+      <p>Com a configuração do JAR executável no <code>pom.xml</code>, o ficheiro resultante é <code>target/battleship-game.jar</code>.</p>
+      <p>Para executar também a fase de verificação e gerar o relatório de cobertura:</p>
+      <pre><code>mvn clean verify</code></pre>
+      <h3>Executar o JAR</h3>
+      <pre><code>java -jar target/battleship-game.jar</code></pre>
+      <p>A aplicação é executada no terminal. A classe principal é <code>iscteiul.ista.App</code>.</p>
+      <div class="note"><p>A funcionalidade iniciada depende da tarefa selecionada nessa classe. Na versão que chama <code>Tasks.taskB()</code>, o comando <code>desisto</code> termina a execução.</p></div>
+
+      <h3>Construir e executar com Docker</h3>
+      <p>Depois de gerar o JAR, construir e executar a imagem localmente:</p>
+      <pre><code>docker build -t battleship-game:latest .
+docker run --rm -it battleship-game:latest</code></pre>
+      <p>As opções <code>-it</code> permitem interagir com a aplicação através do terminal. A opção <code>--rm</code> remove o contentor quando a execução termina.</p>
+      <h3>Executar a imagem publicada</h3>
+      <pre><code>docker pull grupotp04lei4/battleship-game:latest
+docker run --rm -it grupotp04lei4/battleship-game:latest</code></pre>
+      <p><a href="https://hub.docker.com/r/grupotp04lei4/battleship-game">Repositório da imagem no Docker Hub ↗</a></p>
+    </section>
+
+    <section id="documentacao" class="section" aria-labelledby="documentacao-titulo">
+      <p class="eyebrow">02 · Consultar</p>
+      <h2 id="documentacao-titulo">Documentação e relatórios</h2>
+      <p class="section-intro">A documentação da API, os testes e a cobertura são gerados pelas ferramentas do projeto. As ligações ficam disponíveis quando os respetivos ficheiros são gerados e publicados.</p>
+      <div class="report-grid">
+        <a class="report" href="apidocs/index.html"><small>API · 01</small><strong>Javadoc ↗</strong><span>Documentação das classes e métodos.</span></a>
+        <a class="report" href="surefire-report.html"><small>TESTES · 02</small><strong>Surefire ↗</strong><span>Relatório dos testes executados.</span></a>
+        <a class="report" href="jacoco/index.html"><small>COBERTURA · 03</small><strong>JaCoCo ↗</strong><span>Cobertura de código medida nos testes.</span></a>
+        <a class="report" href="maven-site.html"><small>PROJETO · 04</small><strong>Maven Site ↗</strong><span>Índice do site gerado pelo Maven.</span></a>
+      </div>
+      <p>Para gerar o site e os relatórios configurados no Maven:</p>
+      <pre><code>mvn clean verify
+mvn site</code></pre>
+      <p>O site é gerado na pasta <code>docs</code>. O relatório JaCoCo é gerado em <code>target/site/jacoco</code> e deve ser incluído na preparação da pasta publicada.</p>
+      <p>Endereço previsto para o portal, a confirmar após a publicação: <a href="https://lei-124708.github.io/DiscoveriesBattleshipGame/">GitHub Pages do projeto</a>.</p>
+    </section>
+
+    <section id="regras" class="section" aria-labelledby="regras-titulo">
+      <p class="eyebrow">03 · Conhecer o jogo</p>
+      <h2 id="regras-titulo">Regras da Batalha Naval</h2>
+      <div class="columns">
+        <div>
+          <h3>Preparar as grelhas</h3>
+          <p>Cada jogador começa por construir duas grelhas quadriculadas iguais, com dimensões de <strong>10 × 10</strong>. Uma representa o seu próprio mar e a outra representa o mar do adversário.</p>
+          <p>De seguida, cada jogador posiciona os seus navios na sua grelha. Os navios <strong>não podem tocar entre si</strong>, nem horizontal, vertical ou diagonalmente. Consulta os <a href="#tipos-de-navios">tipos de navios</a>.</p>
+          <p>As coordenadas são representadas pelo par <strong>(x, y)</strong>, onde <strong>x, y ∈ [0, 9]</strong>.</p>
+        </div>
+        <div>
+          <h3>Turnos e disparos</h3>
+          <p>Depois de os dois jogadores posicionarem as suas frotas, o jogo decorre por turnos.</p>
+          <p>Em cada turno, o jogador efetua uma rajada de <strong>três tiros</strong>, indicando as coordenadas <strong>(x, y)</strong> das posições que pretende atacar no tabuleiro do oponente.</p>
+          <p>A partida termina quando um dos jogadores atinge todos os navios do adversário.</p>
+        </div>
+      </div>
+      <h3>Resultados de cada tiro</h3>
+      <div class="outcomes">
+        <div class="outcome"><strong>Água</strong> O tiro não atingiu nenhum navio.</div>
+        <div class="outcome"><strong>Acerto</strong> O tiro atingiu um navio.</div>
+        <div class="outcome"><strong>Afundado</strong> Todas as posições ocupadas pelo navio foram atingidas.</div>
+      </div>
+
+      <h3 id="tipos-de-navios">Tipos de navios</h3>
+      <p>Os tipos de navios desta versão são inspirados na época dos Descobrimentos.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Frota de cada jogador</caption>
+          <thead><tr><th scope="col">Navio</th><th scope="col">Dimensão</th><th scope="col">Quantidade</th></tr></thead>
+          <tbody>
+            <tr><td>Galeão</td><td>5</td><td>1</td></tr>
+            <tr><td>Fragata</td><td>4</td><td>1</td></tr>
+            <tr><td>Nau</td><td>3</td><td>2</td></tr>
+            <tr><td>Caravela</td><td>2</td><td>3</td></tr>
+            <tr><td>Barca</td><td>1</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="gallery" aria-label="Fotografias do README">
+        <figure><img src="images/Galeao.jpg" alt="Galeão" loading="lazy"><figcaption>Galeão</figcaption></figure>
+        <figure><img src="images/4canhões.jpg" alt="Quatro canhões" loading="lazy"><figcaption>Quatro canhões</figcaption></figure>
+        <figure><img src="images/submarino.jpg" alt="Submarino" loading="lazy"><figcaption>Submarino</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="testes" class="section" aria-labelledby="testes-titulo">
+      <p class="eyebrow">04 · Verificar</p>
+      <h2 id="testes-titulo">Testes e integração contínua</h2>
+      <p class="section-intro">Fichas 3/4. O projeto requer Java 17 ou posterior e Maven 3.9. A validação local descrita nos relatórios foi realizada com Java 21.</p>
+      <h3>Executar os testes</h3>
+      <pre><code>mvn test</code></pre>
+      <p>Para limpar os resultados anteriores, compilar, executar os testes e gerar a cobertura:</p>
+      <pre><code>mvn --batch-mode clean verify</code></pre>
+      <p>Este comando executa JUnit Jupiter 6.0.0 e gera cobertura JaCoCo 0.8.14 em <code>target/site/jacoco/index.html</code>. São também gerados relatórios XML e CSV.</p>
+      <p>JUnit 6 segue o requisito inicial da Ficha 4; a referência posterior a JUnit 5 é tratada como referência à API Jupiter, utilizada por estes testes.</p>
+      <h3>Integração contínua</h3>
+      <p>O workflow <code>.github/workflows/maven.yml</code> executa em cada push e pull request, com Java 21 e relatórios disponibilizados como artifacts.</p>
+      <p>Uma execução local bem-sucedida não prova que o GitHub Actions passou: deve ser verificada a execução associada ao commit do Pull Request. Não há exclusões artificiais de classes para aumentar percentagens.</p>
+      <div class="note"><p>Os testes <code>KNOWN DEFECT</code> caracterizam defeitos existentes, não comportamento correto; consultar a <a href="https://github.com/LEI-124708/DiscoveriesBattleshipGame/issues/22">issue #22</a>. Devem ser convertidos em testes de regressão quando os defeitos forem corrigidos.</p></div>
+      <h3>Relatórios e acompanhamento</h3>
+      <ul>
+        <li><a href="https://github.com/LEI-124708/DiscoveriesBattleshipGame/blob/main/reports/LEI-129823/README.md">Relatórios de LEI-129823</a></li>
+        <li><a href="https://github.com/LEI-124708/DiscoveriesBattleshipGame/blob/main/CodeMetrics/README.md">Métricas de código</a></li>
+        <li><a href="https://github.com/LEI-124708/DiscoveriesBattleshipGame/blob/main/RefactoringOpportunities.md">Oportunidades de refatoração</a></li>
+      </ul>
+      <p>Os testes de apoio ao grupo não substituem a reunião de distribuição individual.</p>
+      <p>Segundo o estado registado no README, continuam pendentes as funcionalidades das issues <a href="https://github.com/LEI-124708/DiscoveriesBattleshipGame/issues/14">#14 — IA</a> e <a href="https://github.com/LEI-124708/DiscoveriesBattleshipGame/issues/15">#15 — JSON</a>.</p>
+    </section>
+
+    <section id="grupo" class="section" aria-labelledby="grupo-titulo">
+      <p class="eyebrow">05 · Equipa</p>
+      <h2 id="grupo-titulo">Grupo Adamastor</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Elementos do grupo</caption>
+          <thead><tr><th scope="col">Curso</th><th scope="col">Nome</th><th scope="col">Número</th></tr></thead>
+          <tbody>
+            <tr><td>LEI</td><td>José Cardoso</td><td>124708</td></tr>
+            <tr><td>LEI</td><td>João Rebelo</td><td>131056</td></tr>
+            <tr><td>LEI</td><td>Daniel Santos</td><td>131591</td></tr>
+            <tr><td>LEI</td><td>Pedro Victor</td><td>129823</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="referencias" class="section" aria-labelledby="referencias-titulo">
+      <p class="eyebrow">06 · Fontes</p>
+      <h2 id="referencias-titulo">Referências</h2>
+      <ul class="references">
+        <li>Wikipedia contributors. (n.d.). <em>Battleship (game).</em> In Wikipedia. Consultado em 18 de setembro de 2026. <a href="https://en.wikipedia.org/wiki/Battleship_(game)">Consultar artigo</a>.</li>
+        <li>Colaboradores da Wikipédia. (s.d.). <em>Galeão.</em> Em Wikipédia, a enciclopédia livre. Consultado em 18 de setembro de 2026. <a href="https://pt.wikipedia.org/wiki/Gale%C3%A3o">Consultar artigo</a>.</li>
+        <li>Colaboradores da Wikipédia. (s.d.). <em>Submarino.</em> Em Wikipédia, a enciclopédia livre. Consultado em 18 de setembro de 2026. <a href="https://pt.wikipedia.org/wiki/Submarino">Consultar artigo</a>.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap footer-inner">
+    <span>Battleship · Grupo Adamastor</span>
+    <a href="#inicio">Voltar ao início ↑</a>
+  </footer>
+</body>
+</html>
