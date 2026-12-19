@@ -3,6 +3,14 @@
 **Aluno:** 131056  
 **Projeto:** DiscoveriesBattleshipGame
 
+## WordPress — trabalho individual
+
+Criei um site WordPress com o meu currículo, executado através de Docker Compose.
+
+O repositório inclui a configuração dos contentores, o backup da base de dados, a pasta wp-content e as instruções de utilização.
+
+[Repositório WordPress — aluno 131056](https://github.com/LEI-131056/WordPress)
+
 ## Trabalho realizado
 
 ### JAR, Docker e documentação
