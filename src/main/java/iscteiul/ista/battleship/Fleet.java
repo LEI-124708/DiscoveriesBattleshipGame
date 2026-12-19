@@ -10,7 +10,7 @@ import java.util.List;
  * Represents a player's fleet of ships in the Battleship game.
  * <p>
  * A {@code Fleet} keeps track of the {@link IShip} instances placed on a
- * single {@value IFleet#BOARD_SIZE}&times;{@value IFleet#BOARD_SIZE} board
+ * single {@code 10}&times;{@code 10} board
  * and enforces the game's placement rules (ships must stay inside the
  * board and must not be too close to one another) when ships are added.
  * </p>
@@ -138,7 +138,7 @@ public class Fleet implements IFleet {
 
     /**
      * Checks whether a ship's cells all lie within the board boundaries
-     * (0 to {@value IFleet#BOARD_SIZE} &minus; 1, inclusive, in both row
+     * (0 to {@code 10} &minus; 1, inclusive, in both row
      * and column).
      *
      * @param s the ship to check

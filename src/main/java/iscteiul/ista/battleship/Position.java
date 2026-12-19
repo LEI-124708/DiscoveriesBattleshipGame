@@ -54,7 +54,7 @@ public class Position implements IPosition {
 
     /**
      * Verifica se esta posição é igual a outra posição.
-     * Duas posições são consideradas iguais quando têm a mesma linha e coluna.
+     * Duas posições são iguais quando têm a mesma linha e coluna.
      *
      * @param otherPosition objeto a comparar
      * @return true se as posições forem iguais, false caso contrário
@@ -72,11 +72,11 @@ public class Position implements IPosition {
     }
 
     /**
-     * Verifica se esta posição é igual a outra posição.
-     * Duas posições são consideradas iguais quando têm a mesma linha e coluna.
+     * Verifica se esta posição está a, no máximo,
+     * uma linha e uma coluna de outra posição.
      *
-     * @param otherPosition objeto a comparar
-     * @return true se as posições forem iguais, false caso contrário
+     * @param other posição a comparar
+     * @return true se a diferença em cada coordenada for no máximo 1
      */
     @Override
     public boolean isAdjacentTo(IPosition other) {
