@@ -31,6 +31,15 @@ Executei manualmente o workflow **Complete CI/CD** (`.github/workflows/completeW
 
 [Execução 50648045093](https://github.com/LEI-124708/DiscoveriesBattleshipGame/actions/runs/50648045093)
 
+### Correção da pipeline
+
+A execução acima terminou com sucesso, mas registou três avisos. Analisei-os e corrigi dois no [PR #33](https://github.com/LEI-124708/DiscoveriesBattleshipGame/pull/33):
+
+- `actions/upload-pages-artifact@v4` não aceita o input `include-hidden-files`, que era ignorado. Atualizei para a `v5`, que suporta esse input e já usa Node.js 24.
+- `actions/deploy-pages@v4` corria sobre Node.js 20, que está descontinuado no GitHub Actions. Atualizei para a `v5` (Node.js 24).
+
+O terceiro aviso ("Skip setting environment url") é informativo e não exige alteração.
+
 ## Ligações
 
 - [Portal do projeto](https://lei-124708.github.io/DiscoveriesBattleshipGame/)
